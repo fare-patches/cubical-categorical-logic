@@ -2,7 +2,7 @@
   Unit and associativity laws for composition of spans of functors.
   The apexes may live in different universes. We give inverse functors
   with paths for both composites and both leg triangles.
-  Higher coherence laws for a bicategory are outside this module.
+  Cubical.Categories.Span.Coherence proves the triangle and pentagon.
 -}
 module Cubical.Categories.Span.Properties where
 
@@ -81,3 +81,15 @@ composeSpan-assoc S T U = forward , backward ,
         Functor≡ snd (λ f → f .snd))
     , TU.π₂ ∘F R.π₂
     , Functor≡ (λ x → x .fst .snd .snd) (λ f → f .fst .snd .snd))
+
+-- Converse reverses the order of composition. The comparison exchanges
+-- the pullback factors and reverses the chosen matching path.
+converse-composeSpan : (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') →
+  SpanIso (converseSpan (composeSpan S T))
+          (composeSpan (converseSpan T) (converseSpan S))
+converse-composeSpan S T = P.swap , P.unswap ,
+  P.swap-involutive , Q.swap-involutive ,
+  Functor≡ (λ _ → refl) (λ _ → refl) , Functor≡ (λ _ → refl) (λ _ → refl)
+  where
+  module P = PathPullback (S .right) (T .left)
+  module Q = PathPullback (T .left) (S .right)

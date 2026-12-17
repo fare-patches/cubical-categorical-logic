@@ -26,7 +26,7 @@ private
   variable
     ℓL ℓL' ℓM ℓM' ℓR ℓR' ℓX ℓX' : Level
 
-module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
+module FirstProjection {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
                     {R : Category ℓR ℓR'} (F : Functor L M) (G : Functor R M)
                     where
   open Category
@@ -96,14 +96,8 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
   fiber₁ : (x : L .ob) → fiber (G .F-ob) (F .F-ob x) → fiber (π₁ .F-ob) x
   fiber₁ x (y , p) = ((x , y) , sym p) , refl
 
-  fiber₂ : (y : R .ob) → fiber (F .F-ob) (G .F-ob y) → fiber (π₂ .F-ob) y
-  fiber₂ y (x , p) = ((x , y) , p) , refl
-
   surjective₁ : isSurjection (G .F-ob) → isSurjection (π₁ .F-ob)
   surjective₁ sur x = PT.map (fiber₁ x) (sur (F .F-ob x))
-
-  surjective₂ : isSurjection (F .F-ob) → isSurjection (π₂ .F-ob)
-  surjective₂ sur y = PT.map (fiber₂ y) (sur (G .F-ob y))
 
   embedding₁ : isEmbedding (G .F-ob) → isEmbedding (π₁ .F-ob)
   embedding₁ emb = isEmbedding-∘ proj (iso→isEmbedding reorder)
@@ -117,40 +111,18 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
     proj _ _ = isEmbeddingFstΣProp
       (λ x → isEmbedding→hasPropFibers emb (F .F-ob x))
 
-  embedding₂ : isEmbedding (F .F-ob) → isEmbedding (π₂ .F-ob)
-  embedding₂ emb = isEmbedding-∘ proj (iso→isEmbedding reorder)
-    where
-    Fib = λ y → fiber (F .F-ob) (G .F-ob y)
-    reorder : Iso Obj (Σ _ Fib)
-    reorder = iso (λ { ((x , y) , p) → y , x , p })
-                  (λ { (y , x , p) → (x , y) , p })
-                  (λ _ → refl) (λ _ → refl)
-    proj : isEmbedding (fst {B = Fib})
-    proj _ _ = isEmbeddingFstΣProp
-      (λ y → isEmbedding→hasPropFibers emb (G .F-ob y))
-
   module Hom (x y : Obj) where
     private
-      PathHom Back : I → Type ℓM'
+      PathHom : I → Type ℓM'
       PathHom = λ i → M [ x .snd i , y .snd i ]
-      Back = λ i → PathHom (~ i)
 
     across₁ : L [ π₁ ⟅ x ⟆ , π₁ ⟅ y ⟆ ] →
       M [ G ⟅ π₂ ⟅ x ⟆ ⟆ , G ⟅ π₂ ⟅ y ⟆ ⟆ ]
     across₁ f = transport (λ i → PathHom i) (F-hom F f)
 
-    across₂ : R [ π₂ ⟅ x ⟆ , π₂ ⟅ y ⟆ ] →
-      M [ F ⟅ π₁ ⟅ x ⟆ ⟆ , F ⟅ π₁ ⟅ y ⟆ ⟆ ]
-    across₂ g = transport (λ i → Back i) (F-hom G g)
-
     lift₁ : ∀ f → fiber (F-hom G) (across₁ f) →
       fiber (F-hom π₁ {x} {y}) f
     lift₁ f (g , p) = ((f , g) , toPathP (sym p)) , refl
-
-    lift₂ : ∀ g → fiber (F-hom F) (across₂ g) →
-      fiber (F-hom π₂ {x} {y}) g
-    lift₂ g (f , p) =
-      ((f , g) , (λ i → toPathP {A = Back} (sym p) (~ i))) , refl
 
     faithful₁ : isFaithful G → ∀ (s t : apex [ x , y ]) →
       F-hom π₁ {x} {y} s ≡ F-hom π₁ {x} {y} t → s ≡ t
@@ -159,32 +131,99 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
       where
       b = faith _ _ g g' (sym (fromPathP p) ∙ cong across₁ a ∙ fromPathP q)
 
-    faithful₂ : isFaithful F → ∀ (s t : apex [ x , y ]) →
-      F-hom π₂ {x} {y} s ≡ F-hom π₂ {x} {y} t → s ≡ t
-    faithful₂ faith ((f , g) , p) ((f' , g') , q) b =
-      Σ≡Prop (unique x y) (λ i → a i , b i)
-      where
-      a = faith _ _ f f' (sym (fromPathP {A = Back} (λ i → p (~ i))) ∙
-        cong across₂ b ∙ fromPathP {A = Back} (λ i → q (~ i)))
-
   full₁ : isFull G → isFull π₁
   full₁ h x y f = PT.map (Hom.lift₁ x y f) (h _ _ (Hom.across₁ x y f))
 
-  full₂ : isFull F → isFull π₂
-  full₂ h x y g = PT.map (Hom.lift₂ x y g) (h _ _ (Hom.across₂ x y g))
-
   faithful₁ : isFaithful G → isFaithful π₁
   faithful₁ h x y = Hom.faithful₁ x y h
-
-  faithful₂ : isFaithful F → isFaithful π₂
-  faithful₂ h x y = Hom.faithful₂ x y h
 
   fullyFaithful₁ : isFullyFaithful G → isFullyFaithful π₁
   fullyFaithful₁ h = isFull+Faithful→isFullyFaithful {F = π₁}
     (full₁ (isFullyFaithful→Full {F = G} h))
     (faithful₁ (isFullyFaithful→Faithful {F = G} h))
 
+module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
+                    {R : Category ℓR ℓR'} (F : Functor L M) (G : Functor R M)
+                    where
+  open Category
+  open Functor
+
+  open FirstProjection F G public hiding (module Hom)
+  private
+    module Q = FirstProjection G F
+
+  -- Reverse the matching path on objects and its dependent path on arrows.
+  -- Swapping twice computes to the original data, including the witnesses.
+  swap : Functor apex Q.apex
+  swap = Q.Universal.pair apex (π₂ , π₁ , sym commutes)
+
+  unswap : Functor Q.apex apex
+  unswap = Universal.pair Q.apex (Q.π₂ , Q.π₁ , sym Q.commutes)
+
+  swap-involutive : unswap ∘F swap ≡ 𝟙⟨ apex ⟩
+  swap-involutive = Functor≡ (λ _ → refl) (λ _ → refl)
+
+  -- Use the same change of domain for a projection and for a span leg.
+  module BySwap {X : Category ℓX ℓX'} (H : Functor Q.apex X) where
+    onOb : ∀ z → fiber (H .F-ob) z → fiber ((H ∘F swap) .F-ob) z
+    onOb z (x , p) = unswap ⟅ x ⟆ , p
+
+    onHom : ∀ x y f →
+      fiber (H .F-hom {swap ⟅ x ⟆} {swap ⟅ y ⟆}) f →
+      fiber ((H ∘F swap) .F-hom {x} {y}) f
+    onHom x y f (g , p) = unswap .F-hom g , p
+
+    surjective : isSurjection (H .F-ob) → isSurjection ((H ∘F swap) .F-ob)
+    surjective h z = PT.map (onOb z) (h z)
+
+    embedding : isEmbedding (H .F-ob) → isEmbedding ((H ∘F swap) .F-ob)
+    embedding h = isEmbedding-∘ h (iso→isEmbedding
+      (iso (swap .F-ob) (unswap .F-ob) (λ _ → refl) (λ _ → refl)))
+
+    full : isFull H → isFull (H ∘F swap)
+    full h x y f = PT.map (onHom x y f) (h _ _ f)
+
+    faithful : isFaithful H → isFaithful (H ∘F swap)
+    faithful h x y f g p = cong (unswap .F-hom)
+      (h _ _ (swap .F-hom f) (swap .F-hom g) p)
+
+    fullyFaithful : isFullyFaithful H → isFullyFaithful (H ∘F swap)
+    fullyFaithful = isFullyFaithfulG∘F {F = swap} {G = H}
+      (λ x y → isoToEquiv (iso (swap .F-hom {x} {y}) (unswap .F-hom)
+        (λ _ → refl) (λ _ → refl)) .snd)
+
+  private
+    module Rev = BySwap Q.π₁
+
+  fiber₂ : (y : R .ob) → fiber (F .F-ob) (G .F-ob y) → fiber (π₂ .F-ob) y
+  fiber₂ y h = Rev.onOb y (Q.fiber₁ y h)
+
+  module Hom (x y : Obj) where
+    open FirstProjection.Hom F G x y public
+    private
+      module H = Q.Hom (swap ⟅ x ⟆) (swap ⟅ y ⟆)
+
+    across₂ = H.across₁
+
+    lift₂ : ∀ g → fiber (F-hom F) (across₂ g) →
+      fiber (F-hom π₂ {x} {y}) g
+    lift₂ g h = Rev.onHom x y g (H.lift₁ g h)
+
+    faithful₂ : isFaithful F → ∀ (s t : apex [ x , y ]) →
+      F-hom π₂ {x} {y} s ≡ F-hom π₂ {x} {y} t → s ≡ t
+    faithful₂ h = Rev.faithful (Q.faithful₁ h) x y
+
+  surjective₂ : isSurjection (F .F-ob) → isSurjection (π₂ .F-ob)
+  surjective₂ h = Rev.surjective (Q.surjective₁ h)
+
+  embedding₂ : isEmbedding (F .F-ob) → isEmbedding (π₂ .F-ob)
+  embedding₂ h = Rev.embedding (Q.embedding₁ h)
+
+  full₂ : isFull F → isFull π₂
+  full₂ h = Rev.full (Q.full₁ h)
+
+  faithful₂ : isFaithful F → isFaithful π₂
+  faithful₂ h = Rev.faithful (Q.faithful₁ h)
+
   fullyFaithful₂ : isFullyFaithful F → isFullyFaithful π₂
-  fullyFaithful₂ h = isFull+Faithful→isFullyFaithful {F = π₂}
-    (full₂ (isFullyFaithful→Full {F = F} h))
-    (faithful₂ (isFullyFaithful→Faithful {F = F} h))
+  fullyFaithful₂ h = Rev.fullyFaithful (Q.fullyFaithful₁ h)

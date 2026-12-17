@@ -65,7 +65,7 @@ SplitFull {A = A} {B = B} F =
   (x y : Category.ob A) (g : B [ F ⟅ x ⟆ , F ⟅ y ⟆ ]) →
     fiber (F .F-hom {x} {y}) g
 
-module SpanComposition (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') where
+module LeftLeg (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') where
   module P = PathPullback (S .right) (T .left)
   private
     ST = composeSpan S T
@@ -76,66 +76,69 @@ module SpanComposition (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') where
     let x , p = u a
     in P.fiber₁ x (v (S .right .F-ob x)) .fst , p
 
-  covers-right : SplitSurjectiveOb (S .right) → SplitSurjectiveOb (T .right) →
-    SplitSurjectiveOb (ST .right)
-  covers-right u v c =
-    let y , p = v c
-    in P.fiber₂ y (u (T .left .F-ob y)) .fst , p
-
   lifts-left : SplitFull (S .left) → SplitFull (T .left) → SplitFull (ST .left)
   lifts-left u v x y h =
     let f , p = u (P.π₁ ⟅ x ⟆) (P.π₁ ⟅ y ⟆) h
     in P.Hom.lift₁ x y f (v _ _ (P.Hom.across₁ x y f)) .fst , p
 
-  lifts-right : SplitFull (S .right) → SplitFull (T .right) →
-    SplitFull (ST .right)
-  lifts-right u v x y h =
-    let g , p = v (P.π₂ ⟅ x ⟆) (P.π₂ ⟅ y ⟆) h
-    in P.Hom.lift₂ x y g (u _ _ (P.Hom.across₂ x y g)) .fst , p
-
   embedding-left : isEmbedding (S .left .F-ob) → isEmbedding (T .left .F-ob) →
     isEmbedding (ST .left .F-ob)
   embedding-left u v = isEmbedding-∘ u (P.embedding₁ v)
-
-  embedding-right : isEmbedding (S .right .F-ob) →
-    isEmbedding (T .right .F-ob) → isEmbedding (ST .right .F-ob)
-  embedding-right u v = isEmbedding-∘ v (P.embedding₂ u)
 
   surjective-left : isSurjection (S .left .F-ob) →
     isSurjection (T .left .F-ob) → isSurjection (ST .left .F-ob)
   surjective-left u v =
     compSurjection (P.π₁ .F-ob , P.surjective₁ v) (S .left .F-ob , u) .snd
 
-  surjective-right : isSurjection (S .right .F-ob) →
-    isSurjection (T .right .F-ob) → isSurjection (ST .right .F-ob)
-  surjective-right u v =
-    compSurjection (P.π₂ .F-ob , P.surjective₂ u) (T .right .F-ob , v) .snd
-
   full-left : isFull (S .left) → isFull (T .left) → isFull (ST .left)
   full-left u v = isFullG∘F {F = P.π₁} {G = S .left} u (P.full₁ v)
-
-  full-right : isFull (S .right) → isFull (T .right) → isFull (ST .right)
-  full-right u v = isFullG∘F {F = P.π₂} {G = T .right} v (P.full₂ u)
 
   faithful-left : isFaithful (S .left) → isFaithful (T .left) →
     isFaithful (ST .left)
   faithful-left u v =
     isFaithfulG∘F {F = P.π₁} {G = S .left} (P.faithful₁ v) u
 
-  faithful-right : isFaithful (S .right) → isFaithful (T .right) →
-    isFaithful (ST .right)
-  faithful-right u v =
-    isFaithfulG∘F {F = P.π₂} {G = T .right} (P.faithful₂ u) v
-
   fullyFaithful-left : isFullyFaithful (S .left) →
     isFullyFaithful (T .left) → isFullyFaithful (ST .left)
   fullyFaithful-left u v =
     isFullyFaithfulG∘F {F = P.π₁} {G = S .left} (P.fullyFaithful₁ v) u
 
+-- The right leg is the left leg of the reversed composite after swap.
+-- This also transports the chosen preimages in covers and lifts.
+module SpanComposition (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') where
+  module P = PathPullback (S .right) (T .left)
+  private
+    ST = composeSpan S T
+    module Rev = LeftLeg (converseSpan T) (converseSpan S)
+    module Back = P.BySwap (composeSpan (converseSpan T) (converseSpan S) .left)
+  open LeftLeg S T public hiding (module P)
+
+  covers-right : SplitSurjectiveOb (S .right) → SplitSurjectiveOb (T .right) →
+    SplitSurjectiveOb (ST .right)
+  covers-right u v c = Back.onOb c (Rev.covers-left v u c)
+
+  lifts-right : SplitFull (S .right) → SplitFull (T .right) →
+    SplitFull (ST .right)
+  lifts-right u v x y h = Back.onHom x y h (Rev.lifts-left v u _ _ h)
+
+  embedding-right : isEmbedding (S .right .F-ob) →
+    isEmbedding (T .right .F-ob) → isEmbedding (ST .right .F-ob)
+  embedding-right u v = Back.embedding (Rev.embedding-left v u)
+
+  surjective-right : isSurjection (S .right .F-ob) →
+    isSurjection (T .right .F-ob) → isSurjection (ST .right .F-ob)
+  surjective-right u v = Back.surjective (Rev.surjective-left v u)
+
+  full-right : isFull (S .right) → isFull (T .right) → isFull (ST .right)
+  full-right u v = Back.full (Rev.full-left v u)
+
+  faithful-right : isFaithful (S .right) → isFaithful (T .right) →
+    isFaithful (ST .right)
+  faithful-right u v = Back.faithful (Rev.faithful-left v u)
+
   fullyFaithful-right : isFullyFaithful (S .right) →
     isFullyFaithful (T .right) → isFullyFaithful (ST .right)
-  fullyFaithful-right u v =
-    isFullyFaithfulG∘F {F = P.π₂} {G = T .right} (P.fullyFaithful₂ u) v
+  fullyFaithful-right u v = Back.fullyFaithful (Rev.fullyFaithful-left v u)
 
 -- Both legs are definitionally the same functor, so these proofs serve both.
 module SpanIdentity (X : Category ℓA ℓA') where
