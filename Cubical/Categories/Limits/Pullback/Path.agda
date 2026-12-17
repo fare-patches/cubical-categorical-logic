@@ -17,7 +17,8 @@ open import Cubical.Categories.Functor.Properties
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.BinProduct using (_×F_)
-open import Cubical.Categories.Displayed.Instances.Path using (PathC)
+open import Cubical.Categories.Displayed.Instances.Path
+  using (PathC; hasPropHomsPathC)
 open import Cubical.Categories.Displayed.Instances.Reindex.Base using (reindex)
 open import Cubical.Categories.Instances.TotalCategory.Base using (∫C)
 
@@ -34,6 +35,7 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
   apex = ∫C (reindex (PathC M) (F ×F G))
   Obj = apex .ob
 
+  -- Direct projections make both functor laws compute by refl.
   π₁ : Functor apex L
   π₁ .F-ob x = x .fst .fst
   π₁ .F-hom f = f .fst .fst
@@ -53,7 +55,8 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
                           × R [ x .fst .snd , y .fst .snd ]) →
     isProp (PathP (λ i → M [ x .snd i , y .snd i ])
       (F-hom F (fg .fst)) (F-hom G (fg .snd)))
-  unique x y fg = isOfHLevelPathP' 1 (M .isSetHom) _ _
+  unique x y (f , g) =
+    hasPropHomsPathC M (F-hom F f , F-hom G g) (x .snd) (y .snd)
 
   module Universal (X : Category ℓX ℓX') where
     Cone = Σ[ U ∈ Functor X L ] Σ[ V ∈ Functor X R ] F ∘F U ≡ G ∘F V

@@ -2,6 +2,7 @@
   Spans of functors compose by a path pullback over the common endpoint.
   Each outer leg is a projection followed by the corresponding original
   leg. The projection inherits its properties by base change.
+  See Cubical.Categories.Span.Properties for the unit and associativity laws.
 
   SplitSurjectiveOb and SplitFull give actual preimages for constructions
   that compute with a lift. Surjectivity and fullness alone only give
@@ -136,6 +137,7 @@ module SpanComposition (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') where
   fullyFaithful-right u v =
     isFullyFaithfulG∘F {F = P.π₂} {G = T .right} (P.fullyFaithful₂ u) v
 
+-- Both legs are definitionally the same functor, so these proofs serve both.
 module SpanIdentity (X : Category ℓA ℓA') where
   covers : SplitSurjectiveOb (idSpan X .left)
   covers x = x , refl
