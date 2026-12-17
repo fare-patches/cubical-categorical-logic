@@ -5,37 +5,34 @@
 module Cubical.Categories.Limits.Pullback.Path where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.HLevels
-open import Cubical.Foundations.Isomorphism using (Iso; iso; isoToEquiv)
-open import Cubical.Foundations.Equiv using (_≃_; fiber)
+open import Cubical.Foundations.Isomorphism
+open import Cubical.Foundations.Equiv
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding
-  using (isEmbedding; isEmbedding→hasPropFibers; iso→isEmbedding; isEmbedding-∘)
-open import Cubical.Functions.Surjection using (isSurjection)
+open import Cubical.Functions.Surjection
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Properties
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.BinProduct using (_×F_)
+open import Cubical.Categories.Instances.BinProduct
 open import Cubical.Categories.Displayed.Instances.Path
-  using (PathC; hasPropHomsPathC)
-open import Cubical.Categories.Displayed.Instances.Reindex.Base using (reindex)
-open import Cubical.Categories.Instances.TotalCategory.Base using (∫C)
+open import Cubical.Categories.Displayed.Instances.Reindex.Base
+open import Cubical.Categories.Instances.TotalCategory.Base
 
 private
   variable
     ℓL ℓL' ℓM ℓM' ℓR ℓR' ℓX ℓX' : Level
 
-module FirstProjection {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
-                    {R : Category ℓR ℓR'} (F : Functor L M) (G : Functor R M)
-                    where
+module FirstProjection
+  {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
+  {R : Category ℓR ℓR'}
+  (F : Functor L M) (G : Functor R M) where
   open Category
   open Functor
 
   apex = ∫C (reindex (PathC M) (F ×F G))
   Obj = apex .ob
 
-  -- Direct projections make both functor laws compute by refl.
   π₁ : Functor apex L
   π₁ .F-ob x = x .fst .fst
   π₁ .F-hom f = f .fst .fst
@@ -92,7 +89,6 @@ module FirstProjection {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
     universal : Functor X apex ≃ Cone
     universal = isoToEquiv (iso cone pair β η)
 
-  -- Reuse the fiber maps for both chosen and truncated preimages.
   fiber₁ : (x : L .ob) → fiber (G .F-ob) (F .F-ob x) → fiber (π₁ .F-ob) x
   fiber₁ x (y , p) = ((x , y) , sym p) , refl
 
@@ -163,7 +159,6 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
   swap-involutive : unswap ∘F swap ≡ 𝟙⟨ apex ⟩
   swap-involutive = Functor≡ (λ _ → refl) (λ _ → refl)
 
-  -- Use the same change of domain for a projection and for a span leg.
   module BySwap {X : Category ℓX ℓX'} (H : Functor Q.apex X) where
     onOb : ∀ z → fiber (H .F-ob) z → fiber ((H ∘F swap) .F-ob) z
     onOb z (x , p) = unswap ⟅ x ⟆ , p

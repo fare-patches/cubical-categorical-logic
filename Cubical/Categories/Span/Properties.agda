@@ -24,32 +24,42 @@ private
 open Span
 open Functor
 
-SpanIso : Span A B ℓS ℓS' → Span A B ℓT ℓT' → Type _
-SpanIso S T =
-  Σ[ F ∈ Functor (S .apex) (T .apex) ]
-  Σ[ G ∈ Functor (T .apex) (S .apex) ]
-    (G ∘F F ≡ 𝟙⟨ S .apex ⟩) × (F ∘F G ≡ 𝟙⟨ T .apex ⟩) ×
-    (T .left ∘F F ≡ S .left) × (T .right ∘F F ≡ S .right)
+-- The inverse triangles follow by precomposing with backward and using
+-- section to cancel forward ∘F backward.
+record SpanIso {A : Category ℓA ℓA'} {B : Category ℓB ℓB'}
+               (S : Span A B ℓS ℓS') (T : Span A B ℓT ℓT') :
+  Type (ℓ-max (ℓ-max (ℓ-max ℓA ℓA') (ℓ-max ℓB ℓB'))
+              (ℓ-max (ℓ-max ℓS ℓS') (ℓ-max ℓT ℓT'))) where
+  constructor spanIso
+  field
+    forward : Functor (S .apex) (T .apex)
+    backward : Functor (T .apex) (S .apex)
+    retract : backward ∘F forward ≡ 𝟙⟨ S .apex ⟩
+    section : forward ∘F backward ≡ 𝟙⟨ T .apex ⟩
+    triangle₁ : T .left ∘F forward ≡ S .left
+    triangle₂ : T .right ∘F forward ≡ S .right
 
 module _ {A : Category ℓA ℓA'} {B : Category ℓB ℓB'}
          (S : Span A B ℓS ℓS') where
   composeSpan-idL : SpanIso (composeSpan (idSpan A) S) S
-  composeSpan-idL = P.π₂ , insert ,
-    Functor≡ (λ { ((a , x) , p) i → (p (~ i) , x) , λ j → p (~ i ∨ j) })
-             (λ { ((f , g) , q) i → (q (~ i) , g) , λ j → q (~ i ∨ j) }) ,
-    Functor≡ (λ _ → refl) (λ _ → refl) , sym P.commutes ,
-    Functor≡ (λ _ → refl) (λ _ → refl)
+  composeSpan-idL = spanIso P.π₂ insert
+    (Functor≡ (λ { ((a , x) , p) i → (p (~ i) , x) , λ j → p (~ i ∨ j) })
+              (λ { ((f , g) , q) i → (q (~ i) , g) , λ j → q (~ i ∨ j) }))
+    (Functor≡ (λ _ → refl) (λ _ → refl))
+    (sym P.commutes)
+    (Functor≡ (λ _ → refl) (λ _ → refl))
     where
     module P = PathPullback 𝟙⟨ A ⟩ (S .left)
     insert = P.Universal.pair (S .apex)
       (S .left , 𝟙⟨ S .apex ⟩ , Functor≡ (λ _ → refl) (λ _ → refl))
 
   composeSpan-idR : SpanIso (composeSpan S (idSpan B)) S
-  composeSpan-idR = P.π₁ , insert ,
-    Functor≡ (λ { ((x , b) , p) i → (x , p i) , λ j → p (i ∧ j) })
-             (λ { ((g , f) , q) i → (g , q i) , λ j → q (i ∧ j) }) ,
-    Functor≡ (λ _ → refl) (λ _ → refl) ,
-    Functor≡ (λ _ → refl) (λ _ → refl) , P.commutes
+  composeSpan-idR = spanIso P.π₁ insert
+    (Functor≡ (λ { ((x , b) , p) i → (x , p i) , λ j → p (i ∧ j) })
+              (λ { ((g , f) , q) i → (g , q i) , λ j → q (i ∧ j) }))
+    (Functor≡ (λ _ → refl) (λ _ → refl))
+    (Functor≡ (λ _ → refl) (λ _ → refl))
+    P.commutes
     where
     module P = PathPullback (S .right) 𝟙⟨ B ⟩
     insert = P.Universal.pair (S .apex)
@@ -59,9 +69,11 @@ module _ {A : Category ℓA ℓA'} {B : Category ℓB ℓB'}
 composeSpan-assoc : (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT')
                     (U : Span C D ℓU ℓU') →
   SpanIso (composeSpan (composeSpan S T) U) (composeSpan S (composeSpan T U))
-composeSpan-assoc S T U = forward , backward ,
-  Functor≡ (λ _ → refl) (λ _ → refl) , Functor≡ (λ _ → refl) (λ _ → refl) ,
-  Functor≡ (λ _ → refl) (λ _ → refl) , Functor≡ (λ _ → refl) (λ _ → refl)
+composeSpan-assoc S T U = spanIso forward backward
+  (Functor≡ (λ _ → refl) (λ _ → refl))
+  (Functor≡ (λ _ → refl) (λ _ → refl))
+  (Functor≡ (λ _ → refl) (λ _ → refl))
+  (Functor≡ (λ _ → refl) (λ _ → refl))
   where
   module ST = PathPullback (S .right) (T .left)
   module TU = PathPullback (T .right) (U .left)
@@ -87,9 +99,11 @@ composeSpan-assoc S T U = forward , backward ,
 converse-composeSpan : (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT') →
   SpanIso (converseSpan (composeSpan S T))
           (composeSpan (converseSpan T) (converseSpan S))
-converse-composeSpan S T = P.swap , P.unswap ,
-  P.swap-involutive , Q.swap-involutive ,
-  Functor≡ (λ _ → refl) (λ _ → refl) , Functor≡ (λ _ → refl) (λ _ → refl)
+converse-composeSpan S T = spanIso P.swap P.unswap
+  P.swap-involutive
+  Q.swap-involutive
+  (Functor≡ (λ _ → refl) (λ _ → refl))
+  (Functor≡ (λ _ → refl) (λ _ → refl))
   where
   module P = PathPullback (S .right) (T .left)
   module Q = PathPullback (T .left) (S .right)
