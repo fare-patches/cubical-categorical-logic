@@ -58,6 +58,11 @@ module FirstProjection
   module Universal (X : Category ℓX ℓX') where
     Cone = Σ[ U ∈ Functor X L ] Σ[ V ∈ Functor X R ] F ∘F U ≡ G ∘F V
 
+    -- Path.Comparison.pair≡intro identifies this introduction rule with
+    -- TC.intro, introS and PathReflection⁻. Their composite needs reindS'
+    -- because (F ×F G) ∘F (U ,F V) and (F ∘F U) ,F (G ∘F V) agree on
+    -- objects and arrows but differ definitionally in their functor laws.
+    -- Defining pair directly keeps typechecking Span.Horizontal tractable.
     pair : Cone → Functor X apex
     pair (U , V , p) .F-ob x = (F-ob U x , F-ob V x) , λ i → F-ob (p i) x
     pair (U , V , p) .F-hom f =
