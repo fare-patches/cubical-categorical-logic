@@ -1,6 +1,7 @@
 {-
-  Decorate 1-cells, retaining all 2-cells between the underlying arrows.
-  Hence no equality of decorations is required, even for the unitors.
+  Retain all 2-cells. This suffices for propositional decorations,
+  and for data when comparisons may forget the choices. Use Cells
+  to require a relation on decorations over each comparison.
 -}
 module Cubical.WildCat.Bicategory.Displayed where
 

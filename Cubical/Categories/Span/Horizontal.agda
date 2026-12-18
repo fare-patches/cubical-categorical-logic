@@ -9,6 +9,7 @@ open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Functor.Path
 open import Cubical.Categories.Limits.Pullback.Path
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Map

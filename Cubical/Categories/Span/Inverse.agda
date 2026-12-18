@@ -6,9 +6,10 @@
 module Cubical.Categories.Span.Inverse where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.GroupoidLaws
+open import Cubical.Foundations.Path
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Functor.Path
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Properties
 open import Cubical.Categories.Span.Map
@@ -29,7 +30,7 @@ private
   cancel : ∀ {ℓ} {X : Type ℓ} {x y z : X} (p : x ≡ y) (q : x ≡ z) →
     Square (p ∙ sym p ∙ q) refl q refl
   cancel p q = subst (λ r → Square r refl q refl)
-    (sym (assoc p (sym p) q ∙ cong (_∙ q) (rCancel p) ∙ sym (lUnit q)))
+    (sym (compPathl-cancel p q))
     (λ i j → q (i ∨ j))
 
   module BackLeg {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'}

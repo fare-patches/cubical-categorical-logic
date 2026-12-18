@@ -9,6 +9,7 @@ open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Functor.Path
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Properties
 import Cubical.WildCat.Base as W
@@ -38,15 +39,6 @@ open SpanMap
 isoMap : {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'} →
   SpanIso S T → SpanMap S T
 isoMap (spanIso F _ _ _ p q) = spanMap F p q
-
--- Compose pointwise so the paths on objects compute by ordinary ∙.
-_∙F_ : {F G H : Functor A B} → F ≡ G → G ≡ H → F ≡ H
-_∙F_ {B = B} {F} {G} {H} p q = Functor≡
-  (λ x → cong (λ K → K ⟅ x ⟆) p ∙ cong (λ K → K ⟅ x ⟆) q)
-  (λ {x} {y} f → subst
-      (λ r → PathP (λ i → B [ r x i , r y i ]) (F .F-hom f) (H .F-hom f))
-      (funExt (λ z → cong-∙ (λ K → K ⟅ z ⟆) p q))
-      (λ i → (p ∙ q) i .F-hom f))
 
 infixr 15 _⋆S_
 _⋆S_ : {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'}

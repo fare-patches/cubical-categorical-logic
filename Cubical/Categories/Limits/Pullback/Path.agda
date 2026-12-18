@@ -9,8 +9,8 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding
-open import Cubical.Functions.Surjection
-import Cubical.HITs.PropositionalTruncation as PT
+open import Cubical.Categories.Functor.Modal
+open ModalFamily
 open import Cubical.Categories.Functor.Properties
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -92,8 +92,8 @@ module FirstProjection
   fiber₁ : (x : L .ob) → fiber (G .F-ob) (F .F-ob x) → fiber (π₁ .F-ob) x
   fiber₁ x (y , p) = ((x , y) , sym p) , refl
 
-  surjective₁ : isSurjection (G .F-ob) → isSurjection (π₁ .F-ob)
-  surjective₁ sur x = PT.map (fiber₁ x) (sur (F .F-ob x))
+  surjective₁ : (D : ModalFamily) → ◯SurjectiveOb D G → ◯SurjectiveOb D π₁
+  surjective₁ D sur x = fmap D (fiber₁ x) (sur (F .F-ob x))
 
   embedding₁ : isEmbedding (G .F-ob) → isEmbedding (π₁ .F-ob)
   embedding₁ emb = isEmbedding-∘ proj (iso→isEmbedding reorder)
@@ -127,15 +127,15 @@ module FirstProjection
       where
       b = faith _ _ g g' (sym (fromPathP p) ∙ cong across₁ a ∙ fromPathP q)
 
-  full₁ : isFull G → isFull π₁
-  full₁ h x y f = PT.map (Hom.lift₁ x y f) (h _ _ (Hom.across₁ x y f))
+  full₁ : (D : ModalFamily) → ◯Full D G → ◯Full D π₁
+  full₁ D h x y f = fmap D (Hom.lift₁ x y f) (h _ _ (Hom.across₁ x y f))
 
   faithful₁ : isFaithful G → isFaithful π₁
   faithful₁ h x y = Hom.faithful₁ x y h
 
   fullyFaithful₁ : isFullyFaithful G → isFullyFaithful π₁
   fullyFaithful₁ h = isFull+Faithful→isFullyFaithful {F = π₁}
-    (full₁ (isFullyFaithful→Full {F = G} h))
+    (full₁ mere (isFullyFaithful→Full {F = G} h))
     (faithful₁ (isFullyFaithful→Faithful {F = G} h))
 
 module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
@@ -168,15 +168,16 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
       fiber ((H ∘F swap) .F-hom {x} {y}) f
     onHom x y f (g , p) = unswap .F-hom g , p
 
-    surjective : isSurjection (H .F-ob) → isSurjection ((H ∘F swap) .F-ob)
-    surjective h z = PT.map (onOb z) (h z)
+    surjective : (D : ModalFamily) → ◯SurjectiveOb D H →
+      ◯SurjectiveOb D (H ∘F swap)
+    surjective D h z = fmap D (onOb z) (h z)
 
     embedding : isEmbedding (H .F-ob) → isEmbedding ((H ∘F swap) .F-ob)
     embedding h = isEmbedding-∘ h (iso→isEmbedding
       (iso (swap .F-ob) (unswap .F-ob) (λ _ → refl) (λ _ → refl)))
 
-    full : isFull H → isFull (H ∘F swap)
-    full h x y f = PT.map (onHom x y f) (h _ _ f)
+    full : (D : ModalFamily) → ◯Full D H → ◯Full D (H ∘F swap)
+    full D h x y f = fmap D (onHom x y f) (h _ _ f)
 
     faithful : isFaithful H → isFaithful (H ∘F swap)
     faithful h x y f g p = cong (unswap .F-hom)
@@ -208,14 +209,14 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
       F-hom π₂ {x} {y} s ≡ F-hom π₂ {x} {y} t → s ≡ t
     faithful₂ h = Rev.faithful (Q.faithful₁ h) x y
 
-  surjective₂ : isSurjection (F .F-ob) → isSurjection (π₂ .F-ob)
-  surjective₂ h = Rev.surjective (Q.surjective₁ h)
+  surjective₂ : (D : ModalFamily) → ◯SurjectiveOb D F → ◯SurjectiveOb D π₂
+  surjective₂ D h = Rev.surjective D (Q.surjective₁ D h)
 
   embedding₂ : isEmbedding (F .F-ob) → isEmbedding (π₂ .F-ob)
   embedding₂ h = Rev.embedding (Q.embedding₁ h)
 
-  full₂ : isFull F → isFull π₂
-  full₂ h = Rev.full (Q.full₁ h)
+  full₂ : (D : ModalFamily) → ◯Full D F → ◯Full D π₂
+  full₂ D h = Rev.full D (Q.full₁ D h)
 
   faithful₂ : isFaithful F → isFaithful π₂
   faithful₂ h = Rev.faithful (Q.faithful₁ h)
