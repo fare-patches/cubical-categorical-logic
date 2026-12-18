@@ -18,6 +18,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Limits.Pullback.Path
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Section
+import Cubical.Categories.Span.Marked as States
 
 open Span
 open Section
@@ -53,23 +54,6 @@ module _ {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : Section S) where
     F = s .σ
     M = fiber (F .F-ob)
 
-    fiberProp : ∀ a → isProp (Σ[ x ∈ Category.ob O ] M x × (L ⟅ x ⟆ ≡ a))
-    fiberProp a = isPropRetract out back back-out
-      (subst (λ K → isProp (fiber (K .F-ob) a)) (sym (s .law))
-        (λ { (x , p) (y , q) i →
-          let z = isPropSingl (x , sym p) (y , sym q) i
-          in z .fst , sym (z .snd) }))
-      where
-      P = λ x → L ⟅ x ⟆ ≡ a
-      X = Σ[ x ∈ Category.ob O ] M x × P x
-      out : X → fiber ((L ∘F F) .F-ob) a
-      out (x , (b , p) , q) = b , subst P (sym p) q
-      back : fiber ((L ∘F F) .F-ob) a → X
-      back (b , q) = F ⟅ b ⟆ , (b , refl) , q
-      back-out : ∀ w → back (out w) ≡ w
-      back-out (x , (b , p) , q) i =
-        p i , (b , λ j → p (i ∧ j)) , subst-filler P (sym p) q (~ i)
-
     R : ∀ {x y} → M x → M y → O [ x , y ] → Type ℓ'
     R (a , p) (b , q) f = ∃[ h ∈ A [ a , b ] ]
       PathP (λ i → O [ p i , q i ]) (F .F-hom h) f
@@ -95,7 +79,7 @@ module _ {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : Section S) where
   canonical : Marking s
   canonical .Mark = M
   canonical .pick a = a , refl
-  canonical .unique = fiberProp
+  canonical .unique = States.uniqueGraph S (objects s)
   canonical .Edge = R
   canonical .prop _ _ _ = PT.squash₁
   canonical .chosen f = PT.∣ f , refl ∣₁
@@ -104,9 +88,7 @@ module _ {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : Section S) where
 identityMarking : (A : Category ℓ ℓ') → Marking (identitySection A)
 identityMarking A .Mark _ = Unit*
 identityMarking A .pick _ = tt*
-identityMarking A .unique a (x , _ , p) (y , _ , q) i =
-  let z = isPropSingl (x , sym p) (y , sym q) i
-  in z .fst , tt* , sym (z .snd)
+identityMarking A .unique = States.uniqueOne A
 identityMarking A .Edge _ _ _ = Unit*
 identityMarking A .prop _ _ _ = isPropUnit*
 identityMarking A .chosen _ = tt*
@@ -119,13 +101,9 @@ module _ {S : Span A B ℓ ℓ'} {T : Span B C ℓ ℓ'}
   pairMarking : Marking (composeSection s t)
   pairMarking .Mark ((x , y) , _) = M .Mark x × N .Mark y
   pairMarking .pick a = M .pick a , N .pick (S .right ⟅ s .σ ⟅ a ⟆ ⟆)
-  pairMarking .unique a
-    (((x , y) , p) , (u , v) , r) (((x' , y') , q) , (u' , v') , r') i =
-    let l = M .unique a (x , u , r) (x' , u' , r')
-        k = isProp→PathP (λ j → N .unique (S .right ⟅ l j .fst ⟆))
-              (y , v , sym p) (y' , v' , sym q)
-    in ((l i .fst , k i .fst) , sym (k i .snd .snd)) ,
-       (l i .snd .fst , k i .snd .fst) , l i .snd .snd
+  pairMarking .unique = States.uniqueSeq
+    (States.marked S (M .Mark)) (States.marked T (N .Mark))
+    (M .unique) (N .unique)
   pairMarking .Edge (u , v) (w , z) ((f , g) , _) =
     M .Edge u w f × N .Edge v z g
   pairMarking .prop _ _ _ = isProp× (M .prop _ _ _) (N .prop _ _ _)

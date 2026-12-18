@@ -6,21 +6,18 @@
 module Cubical.Categories.Span.Section.Bicategory where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
+open import Cubical.Data.Sigma
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Map
-open import Cubical.Categories.Span.Properties
 open import Cubical.Categories.Span.Horizontal
-open import Cubical.Categories.Span.Inverse
-import Cubical.Categories.Span.Coherence as Laws
+import Cubical.Categories.Span.Marked as M
 open import Cubical.Categories.Span.Section
 open import Cubical.Categories.Span.Section.Marking
 open import Cubical.Categories.Span.Section.Preservation
 open import Cubical.WildCat.Base
-open import Cubical.WildCat.Properties
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Functor
 
@@ -96,36 +93,31 @@ module _ {ℓ ℓ'} where
     λ x y u v h e → p _ _ _ _ _ (e .fst) , q _ _ _ _ _ (e .snd)
 
   private
-    invert : {X Y : Sectioned A B} (e : SpanIso (X .base) (Y .base))
-      (p : Preserves (X .marks) (Y .marks) (isoMap e))
-      (q : Preserves (Y .marks) (X .marks) (Inverse.inverse e)) →
-      PathP (λ i → Action (Y .marks) (Y .marks) (Inverse.sec e i))
-        (λ x u → p .fst _ (q .fst x u)) (λ _ u → u) →
-      PathP (λ i → Action (X .marks) (X .marks) (Inverse.Other.law e i))
-        (λ x u → q .fst _ (p .fst x u)) (λ _ u → u) →
-      wildIsIso {C = SectionCat A B} {x = X} {y = Y} (isoMap e , p)
-    invert e p q s r .inv' = Inverse.inverse e , q
-    invert {Y = Y} e p q s r .sect = over {X = Y} {Y} (Inverse.sec e) s
-    invert {A = A} {B} {X} {Y} e p q s r .retr =
-      twoSections (SectionCat A B) {X} {Y}
-      (isoMap e , p) (Inverse.inverse e , q) (Inverse.Other.back e , p)
-      (over {X = Y} {Y} (Inverse.sec e) s)
-      (over {X = X} {X} (Inverse.Other.law e) r)
+    states : Sectioned A B → M.Marked A B
+    states X = M.marked (X .base) (X .marks .Marking.Mark)
 
-  private
-    dropL : (X : Sectioned A B) → Hom (seq (one A) X) X
-    dropL X = isoMap (composeSpan-idL (X .base)) ,
-      (λ _ u → u .snd) , λ _ _ _ _ _ e → e .snd
+    forget : {X Y : Sectioned A B} → Hom X Y → M.Hom (states X) (states Y)
+    forget (m , k , _) = m , k
 
-    dropR : (X : Sectioned A B) → Hom (seq X (one B)) X
-    dropR X = isoMap (composeSpan-idR (X .base)) ,
-      (λ _ u → u .fst) , λ _ _ _ _ _ e → e .fst
+    liftPath : {X Y : Sectioned A B} {f g : Hom X Y} →
+      forget {X = X} {Y} f ≡ forget {X = X} {Y} g → f ≡ g
+    liftPath {X = X} {Y} p = over {X = X} {Y}
+      (λ i → p i .fst) (λ i → p i .snd)
 
-    regroup : (X : Sectioned A B) (Y : Sectioned B C) (Z : Sectioned C D) →
-      Hom (seq (seq X Y) Z) (seq X (seq Y Z))
-    regroup X Y Z = isoMap (composeSpan-assoc (X .base) (Y .base) (Z .base)) ,
-      (λ { _ ((u , v) , w) → u , v , w }) ,
-      λ { _ _ _ _ _ ((p , q) , r) → p , q , r }
+    liftMap : (X Y : Sectioned A B) (f : M.Hom (states X) (states Y)) →
+      Respects (X .marks) (Y .marks) (f .fst) (f .snd) → Hom X Y
+    liftMap X Y (m , k) p = m , k , p
+
+    liftIso : (X Y : Sectioned A B) {f : Hom X Y}
+      (e : wildIsIso {C = M.MarkedCat A B} {x = states X} {y = states Y}
+        (forget {X = X} {Y} f)) →
+      Respects (Y .marks) (X .marks) (e .inv' .fst) (e .inv' .snd) →
+      wildIsIso {C = SectionCat A B} {x = X} {y = Y} f
+    liftIso X Y e p .inv' = liftMap Y X (e .inv') p
+    liftIso X Y e p .sect = liftPath {X = Y} {Y} (e .sect)
+    liftIso X Y e p .retr = liftPath {X = X} {X} (e .retr)
+
+    module K = WildBicategory (M.MarkedSpans {ℓ} {ℓ'})
 
   SectionedSpans : WildBicategory (ℓ-suc (ℓ-max ℓ ℓ'))
     (ℓ-suc (ℓ-max ℓ ℓ')) (ℓ-max ℓ ℓ')
@@ -144,43 +136,48 @@ module _ {ℓ ℓ'} where
       (interchange (f .fst) (g .fst) (h .fst) (k .fst))
       (λ _ x u → h .snd .fst _ (f .snd .fst _ (u .fst)) ,
                  k .snd .fst _ (g .snd .fst _ (u .snd)))
-  SectionedSpans .unitorL A B .trans .N-ob = dropL
+  SectionedSpans .unitorL A B .trans .N-ob X =
+    liftMap (seq (one A) X) X (K.unitorL A B .trans .N-ob (states X))
+      (λ _ _ _ _ _ e → e .snd)
   SectionedSpans .unitorL A B .trans .N-hom {X} {Y} f =
-    over {X = seq (one A) X} {Y} (Laws.idL-natural (f .fst))
-      (λ _ _ u → f .snd .fst _ (u .snd))
+    liftPath {X = seq (one A) X} {Y}
+      (K.unitorL A B .trans .N-hom {states X} {states Y}
+        (forget {X = X} {Y} f))
   SectionedSpans .unitorL A B .isIs X =
-    invert {X = seq (one A) X} {X}
-      (composeSpan-idL (X .base)) (dropL X .snd)
-      ((λ _ u → tt* , u) , λ _ _ _ _ _ e → tt* , e)
-      (λ _ _ u → u) (λ _ _ u → u)
-  SectionedSpans .unitorR A B .trans .N-ob = dropR
+    liftIso (seq (one A) X) X
+      {SectionedSpans .unitorL A B .trans .N-ob X}
+      (K.unitorL A B .isIs (states X))
+      (λ _ _ _ _ _ e → tt* , e)
+  SectionedSpans .unitorR A B .trans .N-ob X =
+    liftMap (seq X (one B)) X (K.unitorR A B .trans .N-ob (states X))
+      (λ _ _ _ _ _ e → e .fst)
   SectionedSpans .unitorR A B .trans .N-hom {X} {Y} f =
-    over {X = seq X (one B)} {Y} (Laws.idR-natural (f .fst))
-      (λ _ _ u → f .snd .fst _ (u .fst))
+    liftPath {X = seq X (one B)} {Y}
+      (K.unitorR A B .trans .N-hom {states X} {states Y}
+        (forget {X = X} {Y} f))
   SectionedSpans .unitorR A B .isIs X =
-    invert {X = seq X (one B)} {X}
-      (composeSpan-idR (X .base)) (dropR X .snd)
-      ((λ _ u → u , tt*) , λ _ _ _ _ _ e → e , tt*)
-      (λ _ _ u → u) (λ _ _ u → u)
-  SectionedSpans .associator A B C D .trans .N-ob (X , Y , Z) = regroup X Y Z
+    liftIso (seq X (one B)) X
+      {SectionedSpans .unitorR A B .trans .N-ob X}
+      (K.unitorR A B .isIs (states X))
+      (λ _ _ _ _ _ e → e , tt*)
+  SectionedSpans .associator A B C D .trans .N-ob (X , Y , Z) =
+    liftMap (seq (seq X Y) Z) (seq X (seq Y Z))
+      (K.associator A B C D .trans .N-ob (states X , states Y , states Z))
+      (λ { _ _ _ _ _ ((p , q) , r) → p , q , r })
   SectionedSpans .associator A B C D .trans .N-hom
     {X , Y , Z} {U , V , W} (f , g , h) =
-    over {X = seq (seq X Y) Z} {seq U (seq V W)}
-      (Laws.assoc-natural (f .fst) (g .fst) (h .fst))
-      (λ _ _ u → f .snd .fst _ (u .fst .fst) ,
-                 g .snd .fst _ (u .fst .snd) , h .snd .fst _ (u .snd))
+    liftPath {X = seq (seq X Y) Z} {seq U (seq V W)}
+      (K.associator A B C D .trans .N-hom
+        {states X , states Y , states Z} {states U , states V , states W}
+        (forget {X = X} {U} f , forget {X = Y} {V} g , forget {X = Z} {W} h))
   SectionedSpans .associator A B C D .isIs (X , Y , Z) =
-    invert {X = seq (seq X Y) Z} {seq X (seq Y Z)}
-      (composeSpan-assoc (X .base) (Y .base) (Z .base))
-      (regroup X Y Z .snd)
-      ((λ { _ (u , v , w) → (u , v) , w }) ,
-       λ { _ _ _ _ _ (p , q , r) → (p , q) , r })
-      (λ _ _ u → u) (λ _ _ u → u)
+    liftIso (seq (seq X Y) Z) (seq X (seq Y Z))
+      {SectionedSpans .associator A B C D .trans .N-ob (X , Y , Z)}
+      (K.associator A B C D .isIs (states X , states Y , states Z))
+      (λ { _ _ _ _ _ (p , q , r) → (p , q) , r })
   SectionedSpans .triangle A B C X Y =
-    over {X = seq (seq X (one B)) Y} {seq X Y}
-      (Laws.triangle (X .base) (Y .base))
-      (λ _ _ u → u .fst .fst , u .snd)
+    liftPath {X = seq (seq X (one B)) Y} {seq X Y}
+      (K.triangle A B C (states X) (states Y))
   SectionedSpans .pentagon A B C D E X Y Z W =
-    over {X = seq (seq (seq X Y) Z) W} {seq X (seq Y (seq Z W))}
-      (Laws.pentagon (X .base) (Y .base) (Z .base) (W .base))
-      (λ { _ _ (((u , v) , w) , z) → u , v , w , z })
+    liftPath {X = seq (seq (seq X Y) Z) W} {seq X (seq Y (seq Z W))}
+      (K.pentagon A B C D E (states X) (states Y) (states Z) (states W))

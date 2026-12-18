@@ -1,4 +1,7 @@
 {-
+  Spans with chosen arrow lifts and maps preserving them. These
+  choices need not preserve identities or composition.
+
   A split full left leg chooses one lift of each arrow between fixed
   endpoints. A map preserves the choices iff it sends selected arrows
   to selected arrows. This formulation avoids transporting an input
