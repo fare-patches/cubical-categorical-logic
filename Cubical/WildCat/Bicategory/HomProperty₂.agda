@@ -2,9 +2,10 @@
   A propositional condition on 2-cells, for example preservation of
   data attached to 1-cells by Displayed.decorated. The two compositions
   and both directions of the structural isomorphisms must satisfy it.
-  All equations then liftIso uniquely over their given base paths.
+  Since the condition is a proposition, every equation lifts uniquely
+  over its base path.
 -}
-module Cubical.WildCat.Bicategory.Cells where
+module Cubical.WildCat.Bicategory.HomProperty₂ where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -21,14 +22,14 @@ open wildIsIso
 module _ {o h m r} (B : WildBicategory o h m) where
   open WildBicategory B
 
-  record Cells : Type (ℓ-max (ℓ-max o h) (ℓ-max m (ℓ-suc r))) where
+  record HomProperty₂ : Type (ℓ-max (ℓ-max o h) (ℓ-max m (ℓ-suc r))) where
     field
       over : {a b : Obj} (f g : hom a b .ob) → hom a b [ f , g ] → Type r
       prop : ∀ {a b} (f g : hom a b .ob) u → isProp (over f g u)
       ids : ∀ {a b} (f : hom a b .ob) → over f f (hom a b .id)
       vertical : ∀ {a b} (f g k : hom a b .ob) {u v} →
         over f g u → over g k v → over f k (u ⋆⟨ hom a b ⟩ v)
-      horizontal : ∀ {a b c} (f f' : hom a b .ob) (g g' : hom b c .ob)
+      compose₂ : ∀ {a b c} (f f' : hom a b .ob) (g g' : hom b c .ob)
         {u v} → over f f' u → over g g' v →
         over (comp₁ a b c $ (f , g)) (comp₁ a b c $ (f' , g'))
              (comp₁ a b c $→ (u , v))
@@ -44,8 +45,8 @@ module _ {o h m r} (B : WildBicategory o h m) where
               (k : hom c d .ob) →
         Both (associator a b c d .isIs (f , g , k))
 
-  module _ (R : Cells) where
-    open Cells R
+  module _ (R : HomProperty₂) where
+    open HomProperty₂ R
     private
       H : Obj → Obj → WildCat h (ℓ-max m r)
       H a b .ob = hom a b .ob
@@ -71,7 +72,7 @@ module _ {o h m r} (B : WildBicategory o h m) where
     restrict .WildBicategory.unit = unit
     restrict .WildBicategory.comp₁ a b c .F-ob = comp₁ a b c .F-ob
     restrict .WildBicategory.comp₁ a b c .F-hom ((u , p) , (v , q)) =
-      comp₁ a b c $→ (u , v) , horizontal _ _ _ _ p q
+      comp₁ a b c $→ (u , v) , compose₂ _ _ _ _ p q
     restrict .WildBicategory.comp₁ a b c .F-id =
       Σ≡Prop (prop _ _) (comp₁ a b c .F-id)
     restrict .WildBicategory.comp₁ a b c .F-seq (u , v) (w , z) =

@@ -20,7 +20,7 @@ open import Cubical.WildCat.Base using (WildCatIso; wildiso)
 open import Cubical.Categories.Span.Bicategory
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Displayed
-open import Cubical.WildCat.Bicategory.Cells
+open import Cubical.WildCat.Bicategory.HomProperty₂
 
 open Span
 open SpanMap
@@ -90,29 +90,29 @@ module _ {ℓ ℓ'} where
       r = cong (λ g → G .snd (P.π₂ ⟅ x ⟆) (P.π₂ ⟅ y ⟆) g .fst)
             (cong (P.Hom.across₁ x y) p ∙ fromPathP (h .snd)) ∙ q
 
-  preserving : Cells {r = ℓ-max ℓ ℓ'} Base
-  preserving .Cells.over = Preserves
-  preserving .Cells.prop F G m = isPropΠ4 λ _ _ _ _ →
+  preserving : HomProperty₂ {r = ℓ-max ℓ ℓ'} Base
+  preserving .HomProperty₂.over = Preserves
+  preserving .HomProperty₂.prop F G m = isPropΠ4 λ _ _ _ _ →
     Category.isSetHom (G .fst .apex) _ _
-  preserving .Cells.ids F x y f p = p
-  preserving .Cells.vertical F G K {u} p q x y f s =
+  preserving .HomProperty₂.ids F x y f p = p
+  preserving .HomProperty₂.vertical F G K {u} p q x y f s =
     q (u .map ⟅ x ⟆) (u .map ⟅ y ⟆) (u .map .F-hom f) (p x y f s)
-  preserving .Cells.horizontal F F' G G' {u} {v} p q x y f s =
+  preserving .HomProperty₂.compose₂ F F' G G' {u} {v} p q x y f s =
     Pair.combine F' G' _ _ _
       (p _ _ _ (parts .fst) , q _ _ _ (parts .snd))
     where
     parts = Pair.decompose F G x y f s
-  preserving .Cells.left {a} F =
+  preserving .HomProperty₂.left {a} F =
     (λ x y f p → Pair.decompose E F x y f p .snd) ,
     (λ x y f p → Pair.combine E F _ _ _ (refl , p))
     where
     E = idSpan a , choices .one a
-  preserving .Cells.right {b = b} F =
+  preserving .HomProperty₂.right {b = b} F =
     (λ x y f p → Pair.decompose F E x y f p .fst) ,
     (λ x y f p → Pair.combine F E _ _ _ (p , refl))
     where
     E = idSpan b , choices .one b
-  preserving .Cells.assoc F G K =
+  preserving .HomProperty₂.assoc F G K =
     (λ x y f p i →
       let ((u , v) , q) , w = p i .fst
       in (u , (v , w) , p i .snd) , q) ,
@@ -128,8 +128,8 @@ module _ {ℓ ℓ'} where
     WildCatIso (WildBicategory.hom SplitSpans A B) F G
   splitIso F G e p q = wildiso
     (isoMap e , p) (Inverse.inverse e , q)
-    (Σ≡Prop (Cells.prop preserving G G) (Inverse.sec e))
-    (Σ≡Prop (Cells.prop preserving F F) (Inverse.ret e))
+    (Σ≡Prop (HomProperty₂.prop preserving G G) (Inverse.sec e))
+    (Σ≡Prop (HomProperty₂.prop preserving F F) (Inverse.ret e))
 
   -- At the object level the chosen preimage and its path also
   -- rebracket definitionally. Object paths need not be propositions.

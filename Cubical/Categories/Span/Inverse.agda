@@ -62,14 +62,15 @@ module Inverse {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'}
   open Section (isoMap e) (e .backward) (e .section) public
     renaming (back to inverse; law to sec)
 
+  module Other = Section inverse (e .forward) (e .retract)
+
   ret : isoMap e ⋆S inverse ≡ idSpanMap S
-  ret = cong (_⋆S inverse) (sym unique) ∙ R.law
+  ret = cong (_⋆S inverse) (sym unique) ∙ Other.law
     where
-    module R = Section inverse (e .forward) (e .retract)
-    unique : R.back ≡ isoMap e
-    unique = sym (⋆S-idR R.back) ∙ cong (R.back ⋆S_) (sym sec) ∙
-      sym (⋆S-assoc R.back inverse (isoMap e)) ∙
-      cong (_⋆S isoMap e) R.law ∙ ⋆S-idL (isoMap e)
+    unique : Other.back ≡ isoMap e
+    unique = sym (⋆S-idR Other.back) ∙ cong (Other.back ⋆S_) (sym sec) ∙
+      sym (⋆S-assoc Other.back inverse (isoMap e)) ∙
+      cong (_⋆S isoMap e) Other.law ∙ ⋆S-idL (isoMap e)
 
 spanMapIso : {S T : Span A B ℓS ℓS'} → SpanIso S T →
   W.WildCatIso (SpanCat A B ℓS ℓS') S T

@@ -1,6 +1,6 @@
 {-
   Retain all 2-cells. This suffices for propositional decorations,
-  and for data when comparisons may forget the choices. Use Cells
+  and for data when comparisons may forget the choices. Use HomProperty₂
   to require a relation on decorations over each comparison.
 -}
 module Cubical.WildCat.Bicategory.Displayed where
