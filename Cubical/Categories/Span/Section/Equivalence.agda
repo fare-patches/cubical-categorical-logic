@@ -27,7 +27,7 @@ open import Cubical.WildCat.Base using (WildCatIso; wildiso; WildCat)
 open Functor
 open Span
 open SpanMap
-open Section
+open SpanSection
 open Marking
 open Sectioned
 
@@ -42,12 +42,12 @@ private
     in FunctorPath≡ {p = p} {q = q} (λ j → z j .fst) i , sym (z i .snd)
 
   module Evaluation {ℓ ℓ'} {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'}
-    {s : Section S} (M : Marking s) = States.Evaluation
+    {s : SpanSection S} (M : Marking s) = States.Evaluation
       {X = Marks.marked S (M .Mark)}
       (States.choice (objects s) (M .pick) (M .unique))
 
   module RoundTrip {ℓ ℓ'} {A B : Category ℓ ℓ'} {S T : Span A B ℓ ℓ'}
-    {s : Section S} {t : Section T} (M : Marking s) (N : Marking t)
+    {s : SpanSection S} {t : SpanSection T} (M : Marking s) (N : Marking t)
     (m : SpanMap S T) where
     open Evaluation M (λ x → N .Mark (m .map ⟅ x ⟆))
     read = preservesSection M N m
@@ -107,7 +107,7 @@ module _ {ℓ ℓ'} {A B : Category ℓ ℓ'} where
     (λ { (m , p) i → m , RoundTrip.read-write (X .marks) (Y .marks) m p i })
     (λ { (m , k) i → m , RoundTrip.write-read (X .marks) (Y .marks) m k i }))
 
-  module _ {S : Span A B ℓ ℓ'} {s : Section S} where
+  module _ {S : Span A B ℓ ℓ'} {s : SpanSection S} where
     private
       same : PreservesSection s s (idSpanMap S)
       same .fst = Functor≡ (λ _ → refl) (λ _ → refl)
@@ -156,7 +156,8 @@ module _ {ℓ ℓ'} {A B : Category ℓ ℓ'} where
 
 module _ {ℓ ℓ'} {A B : Category ℓ ℓ'} where
   canonicalComposite : {C : Category ℓ ℓ'}
-    {S : Span A B ℓ ℓ'} {T : Span B C ℓ ℓ'} (s : Section S) (t : Section T) →
+    {S : Span A B ℓ ℓ'} {T : Span B C ℓ ℓ'}
+    (s : SpanSection S) (t : SpanSection T) →
     WildCatIso (SectionCat A C) (seq (present s) (present t))
       (present (composeSection s t))
   canonicalComposite s t =

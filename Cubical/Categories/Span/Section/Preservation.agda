@@ -17,12 +17,12 @@ open import Cubical.Categories.Span.Section.Marking
 
 open Span
 open SpanMap
-open Section
+open SpanSection
 open Marking
 open Functor
 
 module _ {ℓ ℓ'} {A B : Category ℓ ℓ'} {S T : Span A B ℓ ℓ'}
-         {s : Section S} {t : Section T} (M : Marking s) (N : Marking t)
+         {s : SpanSection S} {t : SpanSection T} (M : Marking s) (N : Marking t)
          (m : SpanMap S T) where
   Action = (x : Category.ob (S .apex)) → M .Mark x → N .Mark (m .map ⟅ x ⟆)
 

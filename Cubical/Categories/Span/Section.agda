@@ -2,6 +2,10 @@
   A section of the left leg chooses representations functorially.
   It lifts every effect between the chosen endpoints. SplitFull
   would require the same for arbitrary representatives.
+
+  This is a global section of the path fiber of the left leg.
+  Its law is a path of functors. IsoFiber instead uses a natural
+  isomorphism.
 -}
 module Cubical.Categories.Span.Section where
 
@@ -9,6 +13,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Functor.Properties
 open import Cubical.Categories.Limits.Pullback.Path
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Map
@@ -21,7 +26,7 @@ private variable
   ℓ ℓ' : Level
   A B C : Category ℓ ℓ'
 
-record Section {A B : Category ℓ ℓ'} (S : Span A B ℓ ℓ') :
+record SpanSection {A B : Category ℓ ℓ'} (S : Span A B ℓ ℓ') :
                Type (ℓ-max ℓ ℓ') where
   constructor section
   field
@@ -43,13 +48,13 @@ record Section {A B : Category ℓ ℓ'} (S : Span A B ℓ ℓ') :
   inclusion : SpanMap graph S
   inclusion = spanMap σ law refl
 
-open Section
+open SpanSection
 
-identitySection : (A : Category ℓ ℓ') → Section (idSpan A)
-identitySection A = section 𝟙⟨ A ⟩ (Functor≡ (λ _ → refl) (λ _ → refl))
+identitySection : (A : Category ℓ ℓ') → SpanSection (idSpan A)
+identitySection A = section 𝟙⟨ A ⟩ (F-lUnit {F = 𝟙⟨ A ⟩})
 
 composeSection : {S : Span A B ℓ ℓ'} {T : Span B C ℓ ℓ'} →
-  Section S → Section T → Section (composeSpan S T)
+  SpanSection S → SpanSection T → SpanSection (composeSpan S T)
 composeSection {A = A} {S = S} {T} s t = section
   (P.Universal.pair A (s .σ , t .σ ∘F middle ,
     Functor≡ (λ a i → t .law (~ i) ⟅ middle ⟅ a ⟆ ⟆)
@@ -62,7 +67,7 @@ composeSection {A = A} {S = S} {T} s t = section
 -- The right-leg comparison is induced. The left triangle must agree
 -- with the path to the identity already carried by the target section.
 PreservesSection : {S T : Span A B ℓ ℓ'} →
-  Section S → Section T → SpanMap S T → Type _
+  SpanSection S → SpanSection T → SpanMap S T → Type _
 PreservesSection {T = T} s t m =
   Σ[ p ∈ m .map ∘F s .σ ≡ t .σ ]
     Square ((inclusion s ⋆S m) .leg₁) (t .law)

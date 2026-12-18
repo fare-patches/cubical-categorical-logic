@@ -21,14 +21,14 @@ open import Cubical.Categories.Span.Section
 import Cubical.Categories.Span.Marked as States
 
 open Span
-open Section
+open SpanSection
 open Functor
 
 private variable
   ℓ ℓ' : Level
   A B C : Category ℓ ℓ'
 
-record Marking {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : Section S) :
+record Marking {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : SpanSection S) :
                Type (ℓ-suc (ℓ-max ℓ ℓ')) where
   private
     O = S .apex
@@ -47,7 +47,7 @@ record Marking {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : Section S)
 
 open Marking
 
-module _ {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : Section S) where
+module _ {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} (s : SpanSection S) where
   private
     O = S .apex
     L = S .left
@@ -95,7 +95,8 @@ identityMarking A .chosen _ = tt*
 identityMarking A .faithful _ _ _ _ e = e
 
 module _ {S : Span A B ℓ ℓ'} {T : Span B C ℓ ℓ'}
-         {s : Section S} {t : Section T} (M : Marking s) (N : Marking t) where
+         {s : SpanSection S} {t : SpanSection T}
+         (M : Marking s) (N : Marking t) where
   private module P = PathPullback (S .right) (T .left)
 
   pairMarking : Marking (composeSection s t)

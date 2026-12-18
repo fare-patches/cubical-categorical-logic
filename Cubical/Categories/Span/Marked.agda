@@ -3,6 +3,8 @@
   act on marks, including their higher paths. No choice of arrows is
   required. A family with contractible marked fibers over the left
   leg presents a choice of representatives.
+
+  Import this module qualified, e.g. as M, for M.Hom and M.Action.
 -}
 module Cubical.Categories.Span.Marked where
 

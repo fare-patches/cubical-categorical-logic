@@ -10,6 +10,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functor.Path
+open import Cubical.Categories.Functor.Properties
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Properties
 import Cubical.WildCat.Base as W
@@ -68,13 +69,14 @@ module _ {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'} where
 
 idSpanMap : (S : Span A B ℓS ℓS') → SpanMap S S
 idSpanMap S = spanMap 𝟙⟨ S .apex ⟩
-  (Functor≡ (λ _ → refl) (λ _ → refl)) (Functor≡ (λ _ → refl) (λ _ → refl))
+  (F-lUnit {F = S .left}) (F-lUnit {F = S .right})
 
 module _ {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'}
          {U : Span A B ℓU ℓU'} {V : Span A B ℓV ℓV'} where
   ⋆S-assoc : (f : SpanMap S T) (g : SpanMap T U) (h : SpanMap U V) →
     (f ⋆S g) ⋆S h ≡ f ⋆S (g ⋆S h)
-  ⋆S-assoc f g h = spanMapPath _ _ (Functor≡ (λ _ → refl) (λ _ → refl))
+  ⋆S-assoc f g h = spanMapPath _ _
+    (F-assoc {F = f .map} {G = g .map} {H = h .map})
     (λ x → assoc (λ i → h .leg₁ i ⟅ g .map ⟅ f .map ⟅ x ⟆ ⟆ ⟆)
                  (λ i → g .leg₁ i ⟅ f .map ⟅ x ⟆ ⟆) (λ i → f .leg₁ i ⟅ x ⟆))
     (λ x → assoc (λ i → h .leg₂ i ⟅ g .map ⟅ f .map ⟅ x ⟆ ⟆ ⟆)
@@ -82,12 +84,12 @@ module _ {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'}
 
 module _ {S : Span A B ℓS ℓS'} {T : Span A B ℓT ℓT'} (f : SpanMap S T) where
   ⋆S-idL : idSpanMap S ⋆S f ≡ f
-  ⋆S-idL = spanMapPath _ _ (Functor≡ (λ _ → refl) (λ _ → refl))
+  ⋆S-idL = spanMapPath _ _ (F-lUnit {F = f .map})
     (λ x → sym (rUnit (λ i → f .leg₁ i ⟅ x ⟆)))
     (λ x → sym (rUnit (λ i → f .leg₂ i ⟅ x ⟆)))
 
   ⋆S-idR : f ⋆S idSpanMap T ≡ f
-  ⋆S-idR = spanMapPath _ _ (Functor≡ (λ _ → refl) (λ _ → refl))
+  ⋆S-idR = spanMapPath _ _ (F-rUnit {F = f .map})
     (λ x → sym (lUnit (λ i → f .leg₁ i ⟅ x ⟆)))
     (λ x → sym (lUnit (λ i → f .leg₂ i ⟅ x ⟆)))
 

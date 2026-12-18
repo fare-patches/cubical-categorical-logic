@@ -31,7 +31,7 @@ open import Cubical.WildCat.Bicategory using (WildBicategory)
 open import Cubical.WildCat.Base using (WildCat)
 
 open Span
-open Section
+open SpanSection
 open Functor
 open G using (pnil; pcons)
 
@@ -99,7 +99,7 @@ module examples where
     annotated = span (Grid ×C Words) (Fst Grid Words) (Snd Grid Words)
     Word = Words [ tt , tt ]
 
-  silent : Section annotated
+  silent : SpanSection annotated
   silent .σ = 𝟙⟨ Grid ⟩ ,F Constant Grid Words tt
   silent .law = Functor≡ (λ _ → refl) (λ _ → refl)
 
@@ -145,10 +145,10 @@ module examples where
     Two = DiscreteCategory (Bool , isSet→isGroupoid isSetBool)
     collapse = span Two (Constant Two End tt*) 𝟙⟨ Two ⟩
 
-  pointed : Section collapse
+  pointed : SpanSection collapse
   pointed .σ = Constant End Two false
   pointed .law = Functor≡ (λ _ → refl)
     (λ _ → isSetUnit* _ _ _ _)
 
-  counterexample : Section collapse × (SplitFull (collapse .left) → ⊥)
+  counterexample : SpanSection collapse × (SplitFull (collapse .left) → ⊥)
   counterexample = pointed , λ full → false≢true (full false true refl .fst)

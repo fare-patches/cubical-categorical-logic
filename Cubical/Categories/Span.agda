@@ -7,6 +7,8 @@
   SplitSurjectiveOb and SplitFull give actual preimages for constructions
   that compute with a lift. Surjectivity and fullness alone only give
   propositional truncations. No choice principle connects them here.
+
+  The two legs of a span together give a functor from its apex to A ×C B.
 -}
 module Cubical.Categories.Span where
 

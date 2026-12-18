@@ -12,7 +12,7 @@ open import Cubical.Categories.Span.Section
 open import Cubical.WildCat.Base using (WildCatIso)
 
 open Span
-open Section
+open SpanSection
 open Functor
 open SpanMap
 open WildCatIso
@@ -20,7 +20,7 @@ open WildCatIso
 -- If the representation is unique over each abstract state, the
 -- chosen-endpoint lifts suffice for SplitFull.
 module _ {ℓ ℓ'} {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} where
-  fullFromSection : (s : Section S) → isEmbedding (S .left .F-ob) →
+  fullFromSection : (s : SpanSection S) → isEmbedding (S .left .F-ob) →
     SplitFull (S .left)
   fullFromSection s emb x y f = transport (λ i →
     Σ[ g ∈ S .apex [ p i .fst , q i .fst ] ]
@@ -31,8 +31,8 @@ module _ {ℓ ℓ'} {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'} where
     p = same _ (objects s _) (x , refl)
     q = same _ (objects s _) (y , refl)
 
-  module _ {T : Span A B ℓ ℓ'} (s : Section S) where
-    push : SpanMap S T → Section T
+  module _ {T : Span A B ℓ ℓ'} (s : SpanSection S) where
+    push : SpanMap S T → SpanSection T
     push m = section ((inclusion s ⋆S m) .map) ((inclusion s ⋆S m) .leg₁)
 
     -- Moving a section back along an isomorphism preserves the

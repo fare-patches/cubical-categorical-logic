@@ -23,7 +23,7 @@ open import Cubical.WildCat.Bicategory.Displayed
 open import Cubical.WildCat.Bicategory.HomProperty₂
 
 open Span
-open Section
+open SpanSection
 open Functor
 open WildCat
 open WildNatIso
@@ -34,7 +34,8 @@ open HomProperty₂
 module _ {ℓ ℓ'} where
   private variable A B : Category ℓ ℓ'
 
-  isPropPreserves : {S T : Span A B ℓ ℓ'} (s : Section S) (t : Section T)
+  isPropPreserves : {S T : Span A B ℓ ℓ'}
+    (s : SpanSection S) (t : SpanSection T)
     (m : SpanMap S T) → isSet (Category.ob (T .apex)) →
     isProp (PreservesSection s t m)
   isPropPreserves {A = A} {T = T} s t m set =
@@ -48,7 +49,7 @@ module _ {ℓ ℓ'} where
   private
     Cat = Σ[ X ∈ Category ℓ ℓ' ] isSet (Category.ob X)
     Data : (X Y : Cat) → Span (X .fst) (Y .fst) ℓ ℓ' → Type (ℓ-max ℓ ℓ')
-    Data X Y S = isSet (Category.ob (S .apex)) × Section S
+    Data X Y S = isSet (Category.ob (S .apex)) × SpanSection S
 
     sections : Decoration (Spans ℓ ℓ') fst Data
     sections .Decoration.one X = X .snd , identitySection (X .fst)

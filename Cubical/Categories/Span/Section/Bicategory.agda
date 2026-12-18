@@ -2,6 +2,8 @@
   Sectioned spans and their comparisons. A comparison remembers the
   function on marks. Along a path of span maps this function must vary
   dependently. The arrow condition alone is propositional.
+
+  Import this module qualified, e.g. as Sec, for Sec.Hom and Sec.present.
 -}
 module Cubical.Categories.Span.Section.Bicategory where
 
@@ -35,12 +37,12 @@ module _ {ℓ ℓ'} where
     constructor marked
     field
       base : Span A B ℓ ℓ'
-      choice : Section base
+      choice : SpanSection base
       marks : Marking choice
 
   open Sectioned
 
-  present : {S : Span A B ℓ ℓ'} → Section S → Sectioned A B
+  present : {S : Span A B ℓ ℓ'} → SpanSection S → Sectioned A B
   present s = marked _ s (canonical s)
 
   one : (A : Category ℓ ℓ') → Sectioned A A
