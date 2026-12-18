@@ -50,6 +50,6 @@ Spans ℓ ℓ' .associator A B C D .isIs (S , T , U) =
 Spans ℓ ℓ' .triangle A B C = Laws.triangle
 Spans ℓ ℓ' .pentagon A B C D E = Laws.pentagon
 
--- Ordinary arrows are spans modulo invertible maps of spans.
+-- Ordinary morphisms are spans modulo invertible maps of spans.
 SpanCategory : (ℓ ℓ' : Level) → Category _ _
 SpanCategory ℓ ℓ' = homotopyCategory (Spans ℓ ℓ')

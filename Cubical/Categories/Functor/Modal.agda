@@ -1,7 +1,8 @@
 {-
-  Modal fibers of the object and arrow functions. The two functions can
-  live at different levels. A pullback can also raise the level of a
-  fiber, so we ask for elimination into modal types at other levels.
+  Modal fibers of a functor's action on objects and morphisms.
+  These can live at different universe levels. A pullback can also
+  raise the level of a fiber, so we require elimination into modal
+  types at other levels.
 
   SplitSurjectiveOb F is the pointwise form of hasSection (F .F-ob).
   Keeping the fiber inside the modality lets each input have its own lift.

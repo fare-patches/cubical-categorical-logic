@@ -1,7 +1,7 @@
 {-
   Sectioned spans and their comparisons. A comparison remembers the
   function on marks. Along a path of span maps this function must vary
-  dependently. The arrow condition alone is propositional.
+  dependently. The condition on morphisms is propositional.
 
   Import this module qualified, e.g. as Sec, for Sec.Hom and Sec.present.
 -}

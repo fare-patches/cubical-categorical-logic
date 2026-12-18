@@ -1,5 +1,5 @@
 {-
-  In the homotopy category, arrows are 1-cells modulo invertible 2-cells.
+  In the homotopy category, morphisms are 1-cells modulo invertible 2-cells.
   Horizontal composition respects this relation in both arguments.
 -}
 module Cubical.WildCat.Bicategory.Homotopy where

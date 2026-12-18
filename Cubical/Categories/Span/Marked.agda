@@ -1,6 +1,6 @@
 {-
   A family of marks on apex objects composes by pairing. Comparisons
-  act on marks, including their higher paths. No choice of arrows is
+  act on marks, including their higher paths. No choice of morphisms is
   required. A family with contractible marked fibers over the left
   leg presents a choice of representatives.
 

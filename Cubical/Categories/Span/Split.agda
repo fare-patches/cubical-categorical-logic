@@ -1,12 +1,13 @@
 {-
-  Spans with chosen arrow lifts and maps preserving them. These
-  choices need not preserve identities or composition.
+  Spans with chosen lifts of morphisms and maps preserving those lifts.
+  The choices need not preserve identities or composition.
 
-  A split full left leg chooses one lift of each arrow between fixed
-  endpoints. A map preserves the choices iff it sends selected arrows
-  to selected arrows. This formulation avoids transporting an input
-  arrow along the map's triangle. In a composite the selected arrows
-  are exactly the pairs of selected arrows.
+  For fixed endpoints, a split full left leg chooses a lift of each
+  morphism between their images. A span map preserves these choices
+  exactly when it sends selected morphisms to selected morphisms.
+  This formulation avoids transporting the input morphism along the
+  map's triangle. In a composite, a morphism is selected exactly when
+  both of its components are selected.
 -}
 module Cubical.Categories.Span.Split where
 
@@ -43,10 +44,10 @@ module _ {ℓ ℓ'} where
 
   private
     Base = decorated (Spans ℓ ℓ') (λ A → A) choices
-    Arrow : Category ℓ ℓ' → Category ℓ ℓ' → Type (ℓ-suc (ℓ-max ℓ ℓ'))
-    Arrow A B = Σ (Span A B ℓ ℓ') (Chosen A B)
+    SplitSpan : Category ℓ ℓ' → Category ℓ ℓ' → Type (ℓ-suc (ℓ-max ℓ ℓ'))
+    SplitSpan A B = Σ (Span A B ℓ ℓ') (Chosen A B)
 
-  module Selection {A B : Category ℓ ℓ'} (F : Arrow A B) where
+  module Selection {A B : Category ℓ ℓ'} (F : SplitSpan A B) where
     private
       S : Span A B ℓ ℓ'
       S = F .fst
@@ -60,12 +61,13 @@ module _ {ℓ ℓ'} where
 
   open Selection
 
-  Preserves : (F G : Arrow A B) → SpanMap (F .fst) (G .fst) →
+  Preserves : (F G : SplitSpan A B) → SpanMap (F .fst) (G .fst) →
     Type (ℓ-max ℓ ℓ')
   Preserves F G m = ∀ x y f → Selected F x y f →
     Selected G (m .map ⟅ x ⟆) (m .map ⟅ y ⟆) (m .map .F-hom f)
 
-  module Pair {A B C : Category ℓ ℓ'} (F : Arrow A B) (G : Arrow B C) where
+  module Pair {A B C : Category ℓ ℓ'}
+              (F : SplitSpan A B) (G : SplitSpan B C) where
     private
       S : Span A B ℓ ℓ'
       S = F .fst
@@ -73,7 +75,7 @@ module _ {ℓ ℓ'} where
       T = G .fst
       module L = LeftLeg split S T
       module P = L.P
-      FG : Arrow A C
+      FG : SplitSpan A C
       FG = composeSpan S T , L.lifts₁ (F .snd) (G .snd)
 
     Components : ∀ x y → P.apex [ x , y ] → Type ℓ'
@@ -126,7 +128,7 @@ module _ {ℓ ℓ'} where
   SplitSpans : WildBicategory _ _ _
   SplitSpans = restrict Base preserving
 
-  splitIso : (F G : Arrow A B) (e : SpanIso (F .fst) (G .fst)) →
+  splitIso : (F G : SplitSpan A B) (e : SpanIso (F .fst) (G .fst)) →
     Preserves F G (isoMap e) → Preserves G F (Inverse.inverse e) →
     WildCatIso (WildBicategory.hom SplitSpans A B) F G
   splitIso F G e p q = wildiso

@@ -109,9 +109,9 @@ module examples where
     gridSet = isSetΣSndProp (isSet× isSetUnit isSetUnit)
       (λ _ → isSetUnit* _ _)
 
-  gridArrow : WildCat.ob (WildBicategory.hom SetSectionedSpans
+  sectionedGrid : WildCat.ob (WildBicategory.hom SetSectionedSpans
     (Grid , gridSet) (Words , isSetUnit))
-  gridArrow = annotated , isSet× gridSet isSetUnit , silent
+  sectionedGrid = annotated , isSet× gridSet isSetUnit , silent
 
   silentLifts : SplitFull (annotated .left)
   silentLifts = fullFromSection silent
@@ -140,7 +140,7 @@ module examples where
     (sym (cong₂ G._++_ e n) ∙ sym (F .F-seq east north) ∙
      cong (F .F-hom) square ∙ F .F-seq north east ∙ cong₂ G._++_ n e))
 
-  -- A section says nothing about arrows between other representatives.
+  -- A section says nothing about morphisms between other representatives.
   private
     Two = DiscreteCategory (Bool , isSet→isGroupoid isSetBool)
     collapse = span Two (Constant Two End tt*) 𝟙⟨ Two ⟩

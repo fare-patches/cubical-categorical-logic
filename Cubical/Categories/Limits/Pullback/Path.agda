@@ -153,7 +153,7 @@ module PathPullback {L : Category ℓL ℓL'} {M : Category ℓM ℓM'}
   private
     module Q = FirstProjection G F
 
-  -- Reverse the matching path on objects and its dependent path on arrows.
+  -- Reverse the matching path on objects and its dependent path on morphisms.
   -- Swapping twice computes to the original data, including the witnesses.
   swap : Functor apex Q.apex
   swap = Q.Universal.pair apex (π₂ , π₁ , sym commutes)

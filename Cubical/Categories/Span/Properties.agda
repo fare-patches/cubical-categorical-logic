@@ -65,7 +65,7 @@ module _ {A : Category ℓA ℓA'} {B : Category ℓB ℓB'}
     insert = P.Universal.pair (S .apex)
       (𝟙⟨ S .apex ⟩ , S .right , Functor≡ (λ _ → refl) (λ _ → refl))
 
--- Rebracket the three objects and arrows, retaining both matching paths.
+-- Rebracket the three objects and morphisms, retaining both matching paths.
 composeSpan-assoc : (S : Span A B ℓS ℓS') (T : Span B C ℓT ℓT')
                     (U : Span C D ℓU ℓU') →
   SpanIso (composeSpan (composeSpan S T) U) (composeSpan S (composeSpan T U))

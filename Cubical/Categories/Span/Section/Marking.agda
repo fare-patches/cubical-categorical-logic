@@ -2,7 +2,7 @@
   Present the graph of a section by marks. Over each abstract state
   there is a contractible type of marked representatives, including
   the path to that state. A mark on a fixed object may carry higher
-  information. Selected arrows between marked objects are determined
+  information. Selected morphisms between marked objects are determined
   by their images. This presentation composes by pairing marks.
 -}
 module Cubical.Categories.Span.Section.Marking where
