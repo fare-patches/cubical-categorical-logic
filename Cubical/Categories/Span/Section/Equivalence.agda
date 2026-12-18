@@ -16,6 +16,8 @@ open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span
 open import Cubical.Categories.Span.Map
+import Cubical.Categories.Span.Marked as Marks
+import Cubical.Categories.Span.Marked.Equivalence as States
 open import Cubical.Categories.Span.Section
 open import Cubical.Categories.Span.Section.Marking
 open import Cubical.Categories.Span.Section.Preservation
@@ -40,41 +42,9 @@ private
     in FunctorPath≡ {p = p} {q = q} (λ j → z j .fst) i , sym (z i .snd)
 
   module Evaluation {ℓ ℓ'} {A B : Category ℓ ℓ'} {S : Span A B ℓ ℓ'}
-    {s : Section S} (M : Marking s) (D : Category.ob (S .apex) → Type ℓ)
-    where
-    L = S .left
-    Values = (a : Category.ob A) → D (s .σ ⟅ a ⟆)
-    Maps = (x : Category.ob (S .apex)) → M .Mark x → D x
-
-    at : Maps → Values
-    at k a = k _ (M .pick a)
-
-    route = λ (x : Category.ob (S .apex)) (u : M .Mark x)
-      (a : Category.ob A) (p : L ⟅ x ⟆ ≡ a) →
-      M .unique a (s .σ ⟅ a ⟆ , M .pick a , λ i → s .law i ⟅ a ⟆)
-        (x , u , p)
-
-    along : Values → ∀ x → M .Mark x → singl (L ⟅ x ⟆) → D x
-    along z x u (a , p) =
-      transport (λ i → D (route x u a p i .fst)) (z a)
-
-    extend : Values → Maps
-    extend z x u = along z x u (_ , refl)
-
-    extend-at : ∀ k → extend (at k) ≡ k
-    extend-at k = funExt λ x → funExt λ u →
-      let r = route x u _ refl
-      in fromPathP {A = λ i → D (r i .fst)} (λ i → k _ (r i .snd .fst))
-
-    at-extend : ∀ z → at (extend z) ≡ z
-    at-extend z = funExt λ a →
-      let x = s .σ ⟅ a ⟆
-          u = M .pick a
-          h = λ i → s .law i ⟅ a ⟆
-          loop = isProp→isSet (M .unique a) _ _ (route x u a h) refl
-      in cong (along z x u) (isPropSingl (_ , refl) (a , h)) ∙
-         (λ i → transport (λ j → D (loop i j .fst)) (z a)) ∙
-         transportRefl (z a)
+    {s : Section S} (M : Marking s) = States.Evaluation
+      {X = Marks.marked S (M .Mark)}
+      (States.choice (objects s) (M .pick) (M .unique))
 
   module RoundTrip {ℓ ℓ'} {A B : Category ℓ ℓ'} {S T : Span A B ℓ ℓ'}
     {s : Section S} {t : Section T} (M : Marking s) (N : Marking t)
