@@ -61,8 +61,8 @@ module FirstProjection
     -- Path.Comparison.pair≡intro identifies this introduction rule with
     -- TC.intro, introS and PathReflection⁻. Their composite needs reindS'
     -- because (F ×F G) ∘F (U ,F V) and (F ∘F U) ,F (G ∘F V) agree on
-    -- objects and arrows but differ definitionally in their functor laws.
-    -- Defining pair directly keeps typechecking Span.Horizontal tractable.
+    -- objects and morphisms but differ definitionally in their functor laws.
+    -- Defining pair directly keeps conversion checks on its components cheap.
     pair : Cone → Functor X apex
     pair (U , V , p) .F-ob x = (F-ob U x , F-ob V x) , λ i → F-ob (p i) x
     pair (U , V , p) .F-hom f =

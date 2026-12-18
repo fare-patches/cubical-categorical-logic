@@ -1,8 +1,6 @@
 {-
   Universal.pair gives the same functor as the displayed construction.
-  Both compute on objects and arrows by refl. Expanding the displayed
-  construction makes Span.Horizontal expensive to typecheck,
-  so the span proofs use the direct definition.
+  Their actions on objects and morphisms agree definitionally.
 -}
 module Cubical.Categories.Limits.Pullback.Path.Comparison where
 
